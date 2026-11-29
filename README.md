@@ -1,3 +1,58 @@
-# final-project-engr1-ml
-Description:
-Final Project for the Engineering 1: Machine Learning class at UCLA (Fall 2026)
+# Generative Adversarial Nets: MNIST replication
+
+This repository contains the team's simplified PyTorch implementation of a
+generative adversarial network (GAN) for MNIST handwritten digits.
+
+## Setup
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+If the MNIST download raises a certificate error on macOS, run the following in
+the same terminal before training:
+
+```bash
+export SSL_CERT_FILE="$(python -m certifi)"
+```
+
+## Run an experiment
+
+The baseline uses uniform latent noise and ordinary MNIST sampling:
+
+```bash
+python mnist_gan.py --z-prior uniform --data-sampling uniform --steps 3000 --save-every 500
+python plot_losses.py runs/uniform_uniform
+```
+
+Each run saves its configuration, per-step losses, sample-image grids, a loss
+curve, and a model checkpoint in `runs/<z-prior>_<data-sampling>/`.
+
+Available settings:
+
+```text
+--z-prior uniform | normal | gmm
+--data-sampling uniform | digits01 | increasing
+```
+
+`digits01` samples MNIST zeros and ones with equal class probability.
+`increasing` samples digits with relative weights 1:2:...:10 for digits 0 to 9.
+
+## Files
+
+- `mnist_gan.py`: model definitions, data preparation, and training loop.
+- `plot_losses.py`: generates a loss-curve figure from one run.
+- `runs/`: saved outputs used as evidence in the presentation.
+
+## Team sections to complete before submission
+
+The following must be written and checked by the team in its own words:
+
+- **Original paper citation and link:** [TEAM TODO]
+- **MNIST / external-resource citations:** [TEAM TODO]
+- **Why the team selected this simplification and comparison:** [TEAM TODO]
+- **Prediction, result interpretation, limitations, and next steps:** [TEAM TODO]
+- **Contributions:** Gaurav - [TEAM TODO]; Bella - [TEAM TODO]; Arnav - code implementation and [TEAM TODO].
+- **AI-use disclosure:** [TEAM TODO: accurately state permitted use, such as coding help and debugging.]
