@@ -4,12 +4,22 @@ from torch import nn
 from torch.utils.data import DataLoader, Subset, WeightedRandomSampler
 from torchvision import datasets, transforms
 
+def get_default_device():
+    if torch.cuda.is_available(): #windows
+        print("using Cuda for Windows (good)")
+        return torch.device("cuda")
+    elif torch.backends.mps.is_available(): #macbook
+        print("using MPS for Macbook (good)")
+        return torch.device("mps")
+    print("using cpu (slow, not good)")
+    return torch.device("cpu")
+
+DEVICE = get_default_device()
+
 
 #################
 ### Constants ###
 #################
-
-DEVICE = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 #hyperparameters for minibatch SGD 
 LEARNING_RATE = 0.01 #same as paper
