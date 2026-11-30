@@ -3,6 +3,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, Subset, WeightedRandomSampler
 from torchvision import datasets, transforms
+from torchvision.utils import save_image
 
 def get_default_device():
     if torch.cuda.is_available(): #windows
@@ -194,6 +195,14 @@ def save_checkpoint(path, prior, sampling, epoch, generator, discriminator, g_op
         path,
     )
 
+def save_sample_grid(generator, fixed_z, path, nrow=8):
+    """Generates a grid of images from fixed noise and saves it as a PNG."""
+    generator.eval()
+    with torch.no_grad():
+        # Reshape (num_samples, 784) -> (num_samples, 1, 28, 28)
+        samples = generator(fixed_z).view(-1, 1, 28, 28).cpu()
+    save_image(samples, path, nrow=nrow, pad_value=0.5)
+    generator.train()
 
 def train_single_trial(
     prior,
@@ -202,42 +211,52 @@ def train_single_trial(
     batch_size=128,
     seed=42,
     save_dir="checkpoints",
+    sample_dir="samples",
     log_interval=1,
     save_interval=1,
+    sample_interval=25,
+    device=None,
 ):
-    """Instantiates and trains one GAN, saving periodically and on Ctrl+C."""
+    """Instantiates and trains one GAN, saving checkpoints and periodic image grids."""
     if prior not in VALID_PRIORS:
         raise ValueError(f"prior must be one of {VALID_PRIORS}")
     if sampling not in VALID_SAMPLINGS:
         raise ValueError(f"sampling must be one of {VALID_SAMPLINGS}")
 
+    run_device = torch.device(device) if device is not None else DEVICE
+
     torch.manual_seed(seed)
     os.makedirs(save_dir, exist_ok=True)
 
-    generator, discriminator, criterion, g_opt, d_opt = build_gan(device=DEVICE)
+    trial_sample_dir = os.path.join(sample_dir, f"{prior}_{sampling}")
+    os.makedirs(trial_sample_dir, exist_ok=True)
+
+    generator, discriminator, criterion, g_opt, d_opt = build_gan(device=run_device)
+    fixed_z = sample_noise(64, prior=prior, device=run_device)
+
     loader = make_mnist_loader(sampling=sampling, batch_size=batch_size)
     checkpoint_path = os.path.join(save_dir, f"gan_{prior}_{sampling}.pt")
 
     generator.train()
     discriminator.train()
 
-    print(f"Starting training: prior='{prior}', sampling='{sampling}', epochs={num_epochs}, device={DEVICE}")
+    print(f"Starting training: prior='{prior}', sampling='{sampling}', epochs={num_epochs}, device={run_device}")
     completed_epoch = 0
 
     try:
         for epoch in range(1, num_epochs + 1):
             for real_images, _ in loader:
                 curr_batch = real_images.size(0)
-                real_images = real_images.view(curr_batch, -1).to(DEVICE)
+                real_images = real_images.view(curr_batch, -1).to(run_device)
 
-                real_labels = torch.ones(curr_batch, device=DEVICE)
-                fake_labels = torch.zeros(curr_batch, device=DEVICE)
+                real_labels = torch.ones(curr_batch, device=run_device)
+                fake_labels = torch.zeros(curr_batch, device=run_device)
 
                 # 1. Train Discriminator (k = 1 step)
                 d_opt.zero_grad()
                 d_real_loss = criterion(discriminator(real_images), real_labels)
 
-                z = sample_noise(curr_batch, prior=prior, device=DEVICE)
+                z = sample_noise(curr_batch, prior=prior, device=run_device)
                 fake_images = generator(z).detach()
                 d_fake_loss = criterion(discriminator(fake_images), fake_labels)
 
@@ -247,7 +266,7 @@ def train_single_trial(
 
                 # 2. Train Generator (non-saturating max log D(G(z)) objective)
                 g_opt.zero_grad()
-                z = sample_noise(curr_batch, prior=prior, device=DEVICE)
+                z = sample_noise(curr_batch, prior=prior, device=run_device)
                 g_loss = criterion(discriminator(generator(z)), real_labels)
                 g_loss.backward()
                 g_opt.step()
@@ -260,11 +279,15 @@ def train_single_trial(
                     f"D_loss: {d_loss.item():.4f}, G_loss: {g_loss.item():.4f}"
                 )
 
-            # Overwrite checkpoint every `save_interval` epochs
             if epoch % save_interval == 0 or epoch == num_epochs:
                 save_checkpoint(
                     checkpoint_path, prior, sampling, epoch, generator, discriminator, g_opt, d_opt
                 )
+
+            # Save an 8x8 grid of generated samples every `sample_interval` epochs
+            if epoch % sample_interval == 0 or epoch == num_epochs:
+                img_path = os.path.join(trial_sample_dir, f"epoch_{epoch:03d}.png")
+                save_sample_grid(generator, fixed_z, img_path)
 
     except KeyboardInterrupt:
         print(f"\nTraining interrupted at epoch {completed_epoch}. Saving current model...")
