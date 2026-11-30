@@ -23,10 +23,11 @@ DEVICE = get_default_device()
 #################
 
 #hyperparameters for minibatch SGD 
-LEARNING_RATE = 0.01  # initial learning rate
-LR_GAMMA = 0.99       # exponential decay per epoch (0.01 -> ~0.0022 by epoch 150)
-MIN_LR = 1e-5         # floor so learning rate never decays completely to zero
-MOMENTUM = 0.5        # initial momentum (same as paper)
+G_LEARNING_RATE = 0.02 #initial learning rate for generator
+D_LEARNING_RATE = 0.002 #tenfold smaller learning rate for discriminator
+LR_GAMMA        = 0.995 #exponential decay per epoch (0.01 -> ~0.0022 by epoch 150)
+MIN_LR          = 1e-5 #floor so learning rate never decays completely to zero
+MOMENTUM        = 0.5 # initial momentum (same as research paper)
 
 #dropout hyperparameters for discriminator
 D_INPUT_DROPOUT = 0.2 #same as paper
@@ -75,9 +76,9 @@ class Generator(nn.Module):
         super().__init__()
         self.net = nn.Sequential(
             nn.Linear(z_dim, hidden1),
-            nn.ReLU(),
+            nn.LeakyReLU(0.2),
             nn.Linear(hidden1, hidden2),
-            nn.ReLU(),
+            nn.LeakyReLU(0.2),
             nn.Linear(hidden2, IMAGE_DIM),
             nn.Sigmoid(),
         ) #output pixels are constrained to [0, 1] to match normalized pixel values from MNIST dataset
@@ -102,14 +103,20 @@ class Discriminator(nn.Module):
         return self.net(images).squeeze(1)
 
 
-#function that returns the model architecture for other files to call
-def build_gan(device=DEVICE, lr=LEARNING_RATE, momentum=MOMENTUM, lr_gamma=LR_GAMMA):
+#function that returns a fully instantiated generator and discriminator ready for training
+def build_gan(
+    device=DEVICE,
+    g_lr=G_LEARNING_RATE,
+    d_lr=D_LEARNING_RATE,
+    momentum=MOMENTUM,
+    lr_gamma=LR_GAMMA,
+):
     """Returns a fresh Generator, Discriminator, loss function, optimizers, and LR schedulers."""
     generator = Generator().to(device)
     discriminator = Discriminator().to(device)
     criterion = nn.BCEWithLogitsLoss()
-    g_opt = torch.optim.SGD(generator.parameters(), lr=lr, momentum=momentum)
-    d_opt = torch.optim.SGD(discriminator.parameters(), lr=lr, momentum=momentum)
+    g_opt = torch.optim.SGD(generator.parameters(), lr=g_lr, momentum=momentum)
+    d_opt = torch.optim.SGD(discriminator.parameters(), lr=d_lr, momentum=momentum)
 
     g_scheduler = torch.optim.lr_scheduler.ExponentialLR(g_opt, gamma=lr_gamma)
     d_scheduler = torch.optim.lr_scheduler.ExponentialLR(d_opt, gamma=lr_gamma)
