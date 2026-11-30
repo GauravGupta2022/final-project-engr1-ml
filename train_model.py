@@ -1,9 +1,12 @@
 from gan_experiment import train_single_trial
 
+PRIOR = "uniform" # Options: "uniform", "normal", "gmm"
+MNIST_SAMPLING = "uniform" # Options: "uniform", "digits01", "increasing"
+
 def main():
     train_single_trial(
-        prior="gmm",           # Options: "uniform", "normal", "gmm"
-        sampling="increasing", # Options: "uniform", "digits01", "increasing"
+        prior=PRIOR,           
+        sampling=MNIST_SAMPLING, 
         num_epochs=150,
         batch_size=128,
         seed=42,
