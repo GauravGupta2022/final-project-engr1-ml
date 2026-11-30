@@ -23,11 +23,12 @@ DEVICE = get_default_device()
 #################
 
 #hyperparameters for minibatch SGD 
-G_LEARNING_RATE = 0.02 #initial learning rate for generator
-D_LEARNING_RATE = 0.002 #tenfold smaller learning rate for discriminator
-LR_GAMMA        = 0.995 #exponential decay per epoch (0.01 -> ~0.0022 by epoch 150)
+G_LEARNING_RATE = 0.1 #initial learning rate for generator
+D_LEARNING_RATE = 0.1 #tenfold smaller learning rate for discriminator
+LR_GAMMA        = 0.998 #exponential decay per epoch (0.01 -> ~0.0022 by epoch 150)
 MIN_LR          = 1e-5 #floor so learning rate never decays completely to zero
 MOMENTUM        = 0.5 # initial momentum (same as research paper)
+D_NUM_PIECES    = 3 #number of pieces per maxout for discriminator
 
 #dropout hyperparameters for discriminator
 D_INPUT_DROPOUT = 0.2 #same as paper
@@ -42,7 +43,6 @@ G_H2_NEURONS = 480 #number neurons in second hidden laer for generator
 IMAGE_DIM    = 784 #number of pixels per image (28*28)
 D_H1_NEURONS = 240 #number neurons in first hidden layer for discriminator
 D_H2_NEURONS = 240 #number neurons in second hidden layer for discriminator
-D_NUM_PIECES = 3 #number of pieces per maxout for discriminator
 
 '''
 Model architecture:
@@ -109,6 +109,19 @@ class Discriminator(nn.Module):
     def forward(self, images):
         return self.net(images).squeeze(1)
 
+def init_weights(generator, discriminator, root="data"):
+    for m in generator.modules():
+        if isinstance(m, nn.Linear):
+            nn.init.uniform_(m.weight, -0.05, 0.05); nn.init.zeros_(m.bias)
+    for m in discriminator.modules():
+        if isinstance(m, nn.Linear):
+            nn.init.uniform_(m.weight, -0.005, 0.005); nn.init.zeros_(m.bias)
+    # G's output bias = logit of the per-pixel MNIST mean, so G starts near the average digit
+    data = datasets.MNIST(root=root, train=True, download=True).data.float().div(255)
+    p = data.mean(dim=0).view(-1).clamp(1e-3, 1 - 1e-3)
+    out = generator.net[4]
+    with torch.no_grad():
+        out.bias.copy_(torch.log(p / (1 - p)).to(out.bias.device))
 
 #function that returns a fully instantiated generator and discriminator ready for training
 def build_gan(
@@ -121,6 +134,9 @@ def build_gan(
     """Returns a fresh Generator, Discriminator, loss function, optimizers, and LR schedulers."""
     generator = Generator().to(device)
     discriminator = Discriminator().to(device)
+    init_weights(generator, discriminator)
+    print("G output bias range:", generator.net[4].bias.min().item(), generator.net[4].bias.max().item())
+    print("D first-layer max |w|:", discriminator.net[1].linear.weight.abs().max().item())
     criterion = nn.BCEWithLogitsLoss()
     g_opt = torch.optim.SGD(generator.parameters(), lr=g_lr, momentum=momentum)
     d_opt = torch.optim.SGD(discriminator.parameters(), lr=d_lr, momentum=momentum)
