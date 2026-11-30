@@ -33,6 +33,8 @@ MOMENTUM        = 0.5 # initial momentum (same as research paper)
 D_INPUT_DROPOUT = 0.2 #same as paper
 D_HIDDEN_DROPOUT = 0.5 #same as paper
 
+D_MAX_NORM = 2.0   #max L2 norm of each weight vector feeding a discriminator unit (hyperparameter to tune, try 1-4)
+
 #model architecture constants
 Z_DIM        = 100 #number dimensions for random noise vector
 G_H1_NEURONS = 480 #number neurons in first hidden layer for generator
@@ -51,6 +53,11 @@ Discriminator: 784 -> Maxout(240 x 3) -> Maxout(240 x 3) -> 1 real/fake logit
 #Valid priors and MNIST samplings for our 3x3 = 9 trials
 VALID_PRIORS = ("uniform", "normal", "gmm")
 VALID_SAMPLINGS = ("uniform", "digits01", "increasing")
+
+#Gaussian Mixture Model constants
+GMM_COMPONENTS = 10
+GMM_COMPONENT_STD = 0.5
+GMM_MEANS_SEED = 1234
 
 
 ################################################
@@ -127,6 +134,22 @@ def build_gan(
 ### MNIST and Prior Distribution Processing ###
 ###############################################
 
+_gmm_means_cache = {}
+
+#for Gaussian Mixture Model
+def get_gmm_means(z_dim=Z_DIM, device=DEVICE):
+    """10 fixed mean vectors in z_dim-D. Per coordinate they have mean 0 and variance
+    1 - GMM_COMPONENT_STD^2, so the mixture's overall per-coordinate variance is 1,
+    matching the 'normal' prior and isolating the effect of multimodality."""
+    key = (z_dim, str(device))
+    if key not in _gmm_means_cache:
+        g = torch.Generator().manual_seed(GMM_MEANS_SEED)  # CPU generator -> identical on cuda/mps/cpu
+        means = torch.randn(GMM_COMPONENTS, z_dim, generator=g)
+        means = (means - means.mean(dim=0)) / means.std(dim=0, unbiased=False)
+        means = means * (1 - GMM_COMPONENT_STD ** 2) ** 0.5
+        _gmm_means_cache[key] = means.to(device)
+    return _gmm_means_cache[key]
+
 #three different distributions of prior distribution of noise vectors
 def sample_noise(batch_size, prior="uniform", z_dim=Z_DIM, device=DEVICE):
     #100-dimensional vector with each value sampled uniformly on [0, 1)
@@ -138,12 +161,11 @@ def sample_noise(batch_size, prior="uniform", z_dim=Z_DIM, device=DEVICE):
         return torch.randn(batch_size, z_dim, device=device)
 
     #Gaussian Mixture Model with 10 components all summed up with each component being sampled from normal distribution, still has mean of 0
-    #10 components chosen for GMM since there are 10 MNIST digit classes (each component is scaled down by factor of 10)
+    #Gaussian Mixture Model: 10 equally weighted Gaussians N(mu_k, 0.5^2 I) in the full 100-D space
     if prior == "gmm":
-        component = torch.randint(0, 10, (batch_size,), device=device)
-        z = 0.5 * torch.randn(batch_size, z_dim, device=device)
-        z[:, 0] += component.float() - 4.5
-        return z
+        means = get_gmm_means(z_dim, device)
+        component = torch.randint(0, GMM_COMPONENTS, (batch_size,), device=device)
+        return means[component] + GMM_COMPONENT_STD * torch.randn(batch_size, z_dim, device=device)
     
     raise ValueError("prior must be 'uniform', 'normal', or 'gmm'")
 
@@ -181,6 +203,14 @@ def make_mnist_loader(sampling="uniform", batch_size=128, root="data"):
 ############################################
 ### Training discriminator and generator ###
 ############################################
+
+def apply_max_norm(discriminator, max_norm=D_MAX_NORM):
+    """Rescales any discriminator weight vector whose norm exceeds max_norm."""
+    with torch.no_grad():
+        for m in discriminator.modules():
+            if isinstance(m, nn.Linear):
+                norms = m.weight.norm(dim=1, keepdim=True)
+                m.weight.mul_((max_norm / (norms + 1e-8)).clamp(max=1.0))
 
 def save_checkpoint(path, prior, sampling, epoch, generator, discriminator, g_opt, d_opt):
     torch.save(
@@ -264,6 +294,7 @@ def train_single_trial(
                 d_loss = d_real_loss + d_fake_loss
                 d_loss.backward()
                 d_opt.step()
+                apply_max_norm(discriminator)  
 
                 # 2. Train Generator (non-saturating max log D(G(z)) objective)
                 g_opt.zero_grad()

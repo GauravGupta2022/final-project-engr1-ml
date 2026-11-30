@@ -1,6 +1,6 @@
 from gan_experiment import train_single_trial
 
-PRIOR = "gmm" # Options: "uniform", "normal", "gmm"
+PRIOR = "uniform" # Options: "uniform", "normal", "gmm"
 MNIST_SAMPLING = "uniform" # Options: "uniform", "digits01", "increasing"
 
 def main():
