@@ -23,8 +23,10 @@ DEVICE = get_default_device()
 #################
 
 #hyperparameters for minibatch SGD 
-LEARNING_RATE = 0.01 #same as paper
-MOMENTUM = 0.5 #same as paper
+LEARNING_RATE = 0.01  # initial learning rate
+LR_GAMMA = 0.99       # exponential decay per epoch (0.01 -> ~0.0022 by epoch 150)
+MIN_LR = 1e-5         # floor so learning rate never decays completely to zero
+MOMENTUM = 0.5        # initial momentum (same as paper)
 
 #dropout hyperparameters for discriminator
 D_INPUT_DROPOUT = 0.2 #same as paper
@@ -100,26 +102,18 @@ class Discriminator(nn.Module):
         return self.net(images).squeeze(1)
 
 
-generator = Generator().to(DEVICE)
-discriminator = Discriminator().to(DEVICE)
-
-# BCEWithLogitsLoss applies the final sigmoid internally and stably.
-adversarial_loss = nn.BCEWithLogitsLoss()
-
-#optimizers for generator and discriminator
-generator_optimizer = torch.optim.SGD(generator.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM)
-discriminator_optimizer = torch.optim.SGD(discriminator.parameters(), lr=LEARNING_RATE, momentum=MOMENTUM)
-
-
 #function that returns the model architecture for other files to call
-def build_gan(device=DEVICE, lr=LEARNING_RATE, momentum=MOMENTUM):
-    """Returns a fresh Generator, Discriminator, loss function, and optimizers."""
+def build_gan(device=DEVICE, lr=LEARNING_RATE, momentum=MOMENTUM, lr_gamma=LR_GAMMA):
+    """Returns a fresh Generator, Discriminator, loss function, optimizers, and LR schedulers."""
     generator = Generator().to(device)
     discriminator = Discriminator().to(device)
     criterion = nn.BCEWithLogitsLoss()
     g_opt = torch.optim.SGD(generator.parameters(), lr=lr, momentum=momentum)
     d_opt = torch.optim.SGD(discriminator.parameters(), lr=lr, momentum=momentum)
-    return generator, discriminator, criterion, g_opt, d_opt
+
+    g_scheduler = torch.optim.lr_scheduler.ExponentialLR(g_opt, gamma=lr_gamma)
+    d_scheduler = torch.optim.lr_scheduler.ExponentialLR(d_opt, gamma=lr_gamma)
+    return generator, discriminator, criterion, g_opt, d_opt, g_scheduler, d_scheduler
 
 
 ###############################################
@@ -207,7 +201,7 @@ def save_sample_grid(generator, fixed_z, path, nrow=8):
 def train_single_trial(
     prior,
     sampling,
-    num_epochs=150,
+    num_epochs=200,
     batch_size=128,
     seed=42,
     save_dir="checkpoints",
@@ -231,7 +225,7 @@ def train_single_trial(
     trial_sample_dir = os.path.join(sample_dir, f"{prior}_{sampling}")
     os.makedirs(trial_sample_dir, exist_ok=True)
 
-    generator, discriminator, criterion, g_opt, d_opt = build_gan(device=run_device)
+    generator, discriminator, criterion, g_opt, d_opt, g_scheduler, d_scheduler = build_gan(device=run_device)
     fixed_z = sample_noise(64, prior=prior, device=run_device)
 
     loader = make_mnist_loader(sampling=sampling, batch_size=batch_size)
@@ -273,12 +267,23 @@ def train_single_trial(
 
             completed_epoch = epoch
 
+            # Decay learning rate once per epoch (clamped at MIN_LR)
+            if g_opt.param_groups[0]["lr"] > MIN_LR:
+                g_scheduler.step()
+                d_scheduler.step()
+                new_momentum = min(0.7, MOMENTUM + 0.2 * (epoch / num_epochs))
+                for opt in (g_opt, d_opt):
+                    opt.param_groups[0]["momentum"] = new_momentum
+
+            current_lr = g_opt.param_groups[0]["lr"]
+
             if epoch == 1 or epoch % log_interval == 0 or epoch == num_epochs:
                 print(
-                    f"[{prior} | {sampling}] Epoch {epoch}/{num_epochs} - "
+                    f"[{prior} | {sampling}] Epoch {epoch}/{num_epochs} (lr={current_lr:.5f}) - "
                     f"D_loss: {d_loss.item():.4f}, G_loss: {g_loss.item():.4f}"
                 )
 
+            # Overwrite checkpoint every `save_interval` epochs
             if epoch % save_interval == 0 or epoch == num_epochs:
                 save_checkpoint(
                     checkpoint_path, prior, sampling, epoch, generator, discriminator, g_opt, d_opt
