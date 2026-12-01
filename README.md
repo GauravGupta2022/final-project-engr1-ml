@@ -3,49 +3,15 @@
 This repository contains the team's simplified PyTorch implementation of a
 generative adversarial network (GAN) for MNIST handwritten digits.
 
-## Setup
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-```
-
-If the MNIST download raises a certificate error on macOS, run the following in
-the same terminal before training:
-
-```bash
-export SSL_CERT_FILE="$(python -m certifi)"
-```
-
-## Run an experiment
-
-The baseline uses uniform latent noise and ordinary MNIST sampling:
-
-```bash
-python mnist_gan.py --z-prior uniform --data-sampling uniform --steps 3000 --save-every 500
-python plot_losses.py runs/uniform_uniform
-```
-
-Each run saves its configuration, per-step losses, sample-image grids, a loss
-curve, and a model checkpoint in `runs/<z-prior>_<data-sampling>/`.
-
-Available settings:
-
-```text
---z-prior uniform | normal | gmm
---data-sampling uniform | digits01 | increasing
-```
-
-`digits01` samples MNIST zeros and ones with equal class probability.
-`increasing` samples digits with relative weights 1:2:...:10 for digits 0 to 9.
-
 ## Files
+- `gan_experiment.py`: model architecture, data preparation functions, training loop
+- `train_model.py`: file with main function for training the model based on argument for type of prior distribution (this is the file you run to train a model)
+- `samples/`: saved sample images generated every 25 epochs during training for each trial
+- `checkpoints/`: saved model parameters for generator-discriminator pair for each trial 
 
-- `mnist_gan.py`: model definitions, data preparation, and training loop.
-- `plot_losses.py`: generates a loss-curve figure from one run.
-- `runs/`: saved outputs used as evidence in the presentation.
-
+## Available settings for `train_model.py`:
+- PRIOR: ["uniform", "normal", "gmm"]
+- MNIST_SAMPLING: ["uniform", "digits01", "increasing"]
 
 ## Design Decision Notes
 - (Generator) Switched from ReLU to Leaky ReLU activation to preserve gradients flowing back to all neurons
