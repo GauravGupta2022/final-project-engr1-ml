@@ -46,8 +46,6 @@ Available settings:
 - `plot_losses.py`: generates a loss-curve figure from one run.
 - `runs/`: saved outputs used as evidence in the presentation.
 
-## Team sections to complete before submission
-
 
 ## Design Decision Notes
 - (Generator) Switched from ReLU to Leaky ReLU activation to preserve gradients flowing back to all neurons
@@ -55,6 +53,20 @@ Available settings:
 - (Discriminator) Reduced pieces per maxout activation from 3 to 5 to reduce training time
 - (Discriminator) Capped weights to prevent discriminator from overpowering generator
 - Utilized different learning rates for discriminator and generator (0.2 for generator vs 0.02 for discriminator) to prevent discriminator from optimizing too fast
+
+## Implementation Details and Results
+### Model Architecture:
+- Generator: 100-dimensional random noise vector input → 1200  ReLU → 1200 ReLU → 784 Sigmoid
+- Discriminator: 784 vector input → Maxout(240 x 5) → Maxout(240 x 5) → 1 real/fake logit
+### Notes on particular settings implemented:
+- Used dropout for discriminator to reduce overfitting on the original data
+- Trained discriminator for one step for each step that the generator was trained
+- Trained for 200 epochs to achieve reasonable model (though more epochs may be ideal for a more precise generator)
+- Used learning rate that decayed with epochs for generator and discriminator to stabilize updates toward the end of training
+### Results:
+- Our model showed that a normal prior produces the best generator-discriminator pair through comparing loss values and visually inspecting randomly generated images.
+- Our result went against our hypothesis that a Gaussian Mixture Model prior for the random input vector into the generator would be best suitable for generating discrete classes of outputs (digits). 
+
 
 
 ## Final Presentation:
