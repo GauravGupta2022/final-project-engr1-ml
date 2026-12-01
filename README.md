@@ -11,8 +11,8 @@ generative adversarial network (GAN) trained on handwritten digits from the MNIS
 ## Files
 - `gan_experiment.py`: model architecture, data preparation functions, training loop
 - `train_model.py`: file with main function for training the model based on argument for type of prior distribution (this is the file you run to train a model)
-- `samples/`: saved sample images generated every 25 epochs during training for each trial
-- `checkpoints/`: saved model parameters for generator-discriminator pair for each trial 
+- `final_image_samples/`: saved sample images generated every 25 epochs during training for each trial
+- `final_saved_models/`: saved model parameters for generator-discriminator pair for each trial 
 
 ## Available settings for `train_model.py`:
 - PRIOR: ["uniform", "normal", "gmm"]
