@@ -60,7 +60,7 @@ The following must be written and checked by the team in its own words:
 
 
 ## Final Presentation:
-Slideshow: https://docs.google.com/presentation/d/1ZiIR4qy8SREH7dyKkEZDnvqvn1P4J78bgXGtpKnSL-I/edit?usp=sharing
+Slideshow (accessible by all): https://docs.google.com/presentation/d/1ZiIR4qy8SREH7dyKkEZDnvqvn1P4J78bgXGtpKnSL-I/edit?usp=sharing
 
 ## Citations:
 ### Research paper (Generative Adversarial Nets, 2014)
@@ -69,5 +69,10 @@ Slideshow: https://docs.google.com/presentation/d/1ZiIR4qy8SREH7dyKkEZDnvqvn1P4J
 - Khodabakhsh, H. (2019). MNIST dataset [Data set]. Kaggle. https://www.kaggle.com/datasets/hojjatk/mnist-dataset. 
 ### AI Usage
 - Anthropic. (2026). Claude [Large language model]. https://claude.ai/ 
-- Google. (2026). Gemini [Large language model]. https://gemini.google.com/ 
+- Google. (2026). Gemini [Large language model]. https://gemini.google.com/
+
+## AI Usage Disclosure:
+- Helping with implementing the generator and discriminator neural networks, specifically for the training phase
+- Helping to understand the mathematical theorems listed in the research paper
+- Debugging our models and suggesting potential changes to reduce partial mode collapse issue for our generator
 
