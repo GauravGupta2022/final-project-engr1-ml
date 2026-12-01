@@ -48,14 +48,13 @@ Available settings:
 
 ## Team sections to complete before submission
 
-The following must be written and checked by the team in its own words:
 
-- **Original paper citation and link:** [TEAM TODO]
-- **MNIST / external-resource citations:** [TEAM TODO]
-- **Why the team selected this simplification and comparison:** [TEAM TODO]
-- **Prediction, result interpretation, limitations, and next steps:** [TEAM TODO]
-- **Contributions:** Gaurav - [TEAM TODO]; Bella - [TEAM TODO]; Arnav - code implementation and [TEAM TODO].
-- **AI-use disclosure:** [TEAM TODO: accurately state permitted use, such as coding help and debugging.]
+## Design Decision Notes
+- (Generator) Switched from ReLU to Leaky ReLU activation to preserve gradients flowing back to all neurons
+- (Generator) Reduced neurons per hidden layer from 1200 to 480 to reduce training time
+- (Discriminator) Reduced pieces per maxout activation from 3 to 5 to reduce training time
+- (Discriminator) Capped weights to prevent discriminator from overpowering generator
+- Utilized different learning rates for discriminator and generator (0.2 for generator vs 0.02 for discriminator) to prevent discriminator from optimizing too fast
 
 
 ## Final Presentation:
