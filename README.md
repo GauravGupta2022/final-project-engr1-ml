@@ -58,7 +58,6 @@ The following must be written and checked by the team in its own words:
 - **AI-use disclosure:** [TEAM TODO: accurately state permitted use, such as coding help and debugging.]
 
 
-
 ## Final Presentation:
 Slideshow (accessible by all): https://docs.google.com/presentation/d/1ZiIR4qy8SREH7dyKkEZDnvqvn1P4J78bgXGtpKnSL-I/edit?usp=sharing
 
@@ -67,12 +66,24 @@ Slideshow (accessible by all): https://docs.google.com/presentation/d/1ZiIR4qy8S
 - Goodfellow, I. J., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley, D., Ozair, S., Courville, A., & Bengio, Y. (2014). Generative adversarial nets. In Advances in Neural Information Processing Systems (Vol. 27, pp. 2672–2680). https://drive.google.com/file/d/1ZQz4bzAORsHGmpb3znGhblyjeGDYASxE/view?usp=sharing
 ### Dataset used (MNIST Digits from Kaggle)
 - Khodabakhsh, H. (2019). MNIST dataset [Data set]. Kaggle. https://www.kaggle.com/datasets/hojjatk/mnist-dataset. 
-### AI Usage
+### AI Support:
 - Anthropic. (2026). Claude [Large language model]. https://claude.ai/ 
 - Google. (2026). Gemini [Large language model]. https://gemini.google.com/
+
+## Team Member Contribution:
+- Research problem, significance, and project goal – Bella L
+- Detailing our training process, researching equations for updating weights, summarizing paper’s findings – Gaurav G
+- Exploring GANs framework – Bella L
+- Model architecture implementation – Gaurav G and Arnav T
+- Model training and updates – Gaurav G
+- Designing experiment – Gaurav G
+- Hypotheses and testing – Bella L
+- Analyzing experimental results – Gaurav G and Arnav T
+- Researching future experiments and next steps – Arnav T
+- Limitations and insights/findings – Gaurav G
+- Documentation of modifications from original paper – Gaurav G
 
 ## AI Usage Disclosure:
 - Helping with implementing the generator and discriminator neural networks, specifically for the training phase
 - Helping to understand the mathematical theorems listed in the research paper
 - Debugging our models and suggesting potential changes to reduce partial mode collapse issue for our generator
-
