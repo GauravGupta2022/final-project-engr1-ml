@@ -1,7 +1,12 @@
-# Generative Adversarial Nets: MNIST replication
+# Generative Adversarial Nets: MNIST Replication
 
-This repository contains the team's simplified PyTorch implementation of a
-generative adversarial network (GAN) for MNIST handwritten digits.
+This repository contains our team's simplified PyTorch implementation of a
+generative adversarial network (GAN) trained on handwritten digits from the MNIST dataset.
+
+## Details:
+- UCLA, Fall 2026
+- Course: Engineering 1: Machine Learning
+- Team members: Gaurav Gupta, Bella Liu, Arnav Tiwari
 
 ## Files
 - `gan_experiment.py`: model architecture, data preparation functions, training loop
