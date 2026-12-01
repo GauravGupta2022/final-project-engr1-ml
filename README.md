@@ -18,11 +18,12 @@ generative adversarial network (GAN) trained on handwritten digits from the MNIS
 - Fork this repository, and clone it to your IDE
 - Download all the relevant Python libraries if needed (listed in import statements in `gan_experiment.py` file)
 - Change the constants for the prior distribution and MNIST sampling distribution in the `train_model.py`
-- Run `train_model.py` using the command `python3 train_model.py` in Terminal on a Mac
-
-## Available settings for `train_model.py`:
+### Available settings for `train_model.py`:
 - PRIOR: ["uniform", "normal", "gmm"]
 - MNIST_SAMPLING: ["uniform", "digits01", "increasing"]
+- Run `train_model.py` using the command `python3 train_model.py` in Terminal on a Mac
+
+
 
 ## Design Decision Notes
 - (Generator) Switched from ReLU to Leaky ReLU activation to preserve gradients flowing back to all neurons
