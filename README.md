@@ -12,7 +12,13 @@ generative adversarial network (GAN) trained on handwritten digits from the MNIS
 - `gan_experiment.py`: model architecture, data preparation functions, training loop
 - `train_model.py`: file with main function for training the model based on argument for type of prior distribution (this is the file you run to train a model)
 - `final_image_samples/`: saved sample images generated every 25 epochs during training for each trial
-- `final_saved_models/`: saved model parameters for generator-discriminator pair for each trial 
+- `final_saved_models/`: saved model parameters for generator-discriminator pair for each trial
+
+## Setup
+- Fork this repository, and clone it to your IDE
+- Download all the relevant Python libraries if needed (listed in import statements in `gan_experiment.py` file)
+- Change the constants for the prior distribution and MNIST sampling distribution in the `train_model.py`
+- Run `train_model.py` using the command `python3 train_model.py` in Terminal on a Mac
 
 ## Available settings for `train_model.py`:
 - PRIOR: ["uniform", "normal", "gmm"]
@@ -37,8 +43,6 @@ generative adversarial network (GAN) trained on handwritten digits from the MNIS
 ### Results:
 - Our model showed that a normal prior produces the best generator-discriminator pair through comparing loss values and visually inspecting randomly generated images.
 - Our result went against our hypothesis that a Gaussian Mixture Model prior for the random input vector into the generator would be best suitable for generating discrete classes of outputs (digits). 
-
-
 
 ## Final Presentation:
 Slideshow (accessible by all): https://docs.google.com/presentation/d/1ZiIR4qy8SREH7dyKkEZDnvqvn1P4J78bgXGtpKnSL-I/edit?usp=sharing
