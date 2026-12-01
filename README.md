@@ -56,3 +56,18 @@ The following must be written and checked by the team in its own words:
 - **Prediction, result interpretation, limitations, and next steps:** [TEAM TODO]
 - **Contributions:** Gaurav - [TEAM TODO]; Bella - [TEAM TODO]; Arnav - code implementation and [TEAM TODO].
 - **AI-use disclosure:** [TEAM TODO: accurately state permitted use, such as coding help and debugging.]
+
+
+
+## Final Presentation:
+Slideshow: https://docs.google.com/presentation/d/1ZiIR4qy8SREH7dyKkEZDnvqvn1P4J78bgXGtpKnSL-I/edit?usp=sharing
+
+## Citations:
+### Research paper (Generative Adversarial Nets, 2014)
+- Goodfellow, I. J., Pouget-Abadie, J., Mirza, M., Xu, B., Warde-Farley, D., Ozair, S., Courville, A., & Bengio, Y. (2014). Generative adversarial nets. In Advances in Neural Information Processing Systems (Vol. 27, pp. 2672–2680).
+### Dataset used (MNIST Digits from Kaggle)
+- Khodabakhsh, H. (2019). MNIST dataset [Data set]. Kaggle. https://www.kaggle.com/datasets/hojjatk/mnist-dataset. 
+### AI Usage
+- Anthropic. (2026). Claude [Large language model]. https://claude.ai/ 
+- Google. (2026). Gemini [Large language model]. https://gemini.google.com/ 
+
